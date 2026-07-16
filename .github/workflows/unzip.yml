@@ -1,0 +1,101 @@
+name: Bootstrap Repository From ZIP
+
+on:
+  push:
+    paths:
+      - "*.zip"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bootstrap-import
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Locate uploaded ZIP
+        id: locate
+        shell: bash
+        run: |
+          set -e
+
+          ZIP_FILE=$(find . -maxdepth 1 -type f -name "*.zip" | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found."
+            exit 1
+          fi
+
+          echo "zip=$ZIP_FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Validate ZIP archive
+        shell: bash
+        run: |
+          set -e
+          unzip -t "${{ steps.locate.outputs.zip }}"
+
+      - name: Create extraction directory
+        run: mkdir extracted
+
+      - name: Extract ZIP
+        shell: bash
+        run: |
+          set -e
+          unzip -oq "${{ steps.locate.outputs.zip }}" -d extracted
+
+      - name: Security check
+        shell: bash
+        run: |
+          set -e
+
+          if find extracted -path "*/../*" | grep -q .; then
+            echo "Unsafe archive detected."
+            exit 1
+          fi
+
+      - name: Copy project into repository
+        shell: bash
+        run: |
+          set -e
+          shopt -s dotglob
+
+          cp -a extracted/. .
+
+          rm -rf extracted
+
+      - name: Delete uploaded ZIP
+        shell: bash
+        run: |
+          rm -f "${{ steps.locate.outputs.zip }}"
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Commit imported project
+        shell: bash
+        run: |
+          set -e
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+
+          git commit -m "Bootstrap repository from uploaded ZIP"
+
+      - name: Push changes
+        run: git push
