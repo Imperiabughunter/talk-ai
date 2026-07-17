@@ -1,0 +1,230 @@
+Here's the comprehensive project audit for talk-ai (this is MoneyPrinterTurbo — an AI-powered short video generation app).
+
+Full File Tree with Sizes
+talk-ai/
+├── .dockerignore                    (tiny)
+├── .gitignore
+├── .python-version
+├── cli.py                           ~15 KB
+├── config.example.toml              ~22 KB   ← template
+├── config.toml                      ~22 KB   ← actual config (in use)
+├── docker-compose.yml               tiny
+├── docker-compose.gpu.yml           tiny
+├── docker-compose.release.yml       tiny
+├── Dockerfile                       tiny
+├── Dockerfile.gpu                   tiny
+├── LICENSE
+├── main.py                          tiny
+├── pyproject.toml                   tiny
+├── README.md                        ~22 KB
+├── README-en.md                     ~20 KB
+├── README-ar.md                     ~14 KB
+├── requirements.txt                 tiny
+├── test.zip                         ~0 B     ← nearly empty (Hello-World-master stub)
+├── uv.lock                          276 KB   ← dependency lockfile
+├── webui.bat                        tiny
+├── webui.sh                         tiny
+│
+├── .github/
+│   ├── SECURITY.md
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.yml
+│   │   ├── config.yml
+│   │   └── feature_request.yml
+│   └── workflows/
+│       ├── ci.yml
+│       ├── docker-ghcr.yml
+│       └── unzip.yml
+│
+├── app/
+│   ├── __init__.py
+│   ├── asgi.py                      (FastAPI app factory, mounts /tasks + / static)
+│   ├── router.py                    (registers v1: video, llm, talking_photo)
+│   ├── config/
+│   │   ├── __init__.py
+│   │   └── config.py
+│   ├── controllers/
+│   │   ├── base.py                  (request helpers)
+│   │   ├── ping.py                  ⚠️ NOT wired into router.py
+│   │   ├── manager/
+│   │   │   ├── base_manager.py
+│   │   │   ├── memory_manager.py
+│   │   │   └── redis_manager.py
+│   │   └── v1/
+│   │       ├── base.py
+│   │       ├── llm.py
+│   │       ├── talking_photo.py
+│   │       ├── video.py
+│   │       └── __pycache__/        🗑️ PYCACHE
+│   │           └── talking_photo.cpython-313.pyc
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── const.py
+│   │   ├── exception.py
+│   │   ├── schema.py
+│   │   └── __pycache__/            🗑️ PYCACHE
+│   │       └── schema.cpython-313.pyc
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── d_id.py                  (D-ID avatar API integration)
+│   │   ├── llm.py                   (primary LLM, ~45 KB)
+│   │   ├── llm_fallback_orchestrator.py  (lazily imported inside llm.py)
+│   │   ├── material.py              (video clip search/download)
+│   │   ├── open_source_social_publishing.py  (lazily imported in upload_post.py)
+│   │   ├── open_source_talking_head.py  (imported by d_id.py + talking_photo.py)
+│   │   ├── open_source_tts.py       (lazily imported inside voice.py)
+│   │   ├── open_source_video_understanding.py  (imported in task.py)
+│   │   ├── state.py
+│   │   ├── subtitle.py
+│   │   ├── task.py
+│   │   ├── twelvelabs.py
+│   │   ├── upload_post.py
+│   │   ├── video.py                 (~50 KB)
+│   │   ├── voice.py                 (~74 KB — largest service)
+│   │   ├── data/
+│   │   │   └── azure_voices.json
+│   │   └── utils/
+│   │       └── video_effects.py     (imported by video.py)
+│   │   └── __pycache__/            🗑️ PYCACHE
+│   │       ├── d_id.cpython-313.pyc
+│   │       ├── llm.cpython-313.pyc
+│   │       ├── task.cpython-313.pyc
+│   │       └── voice.cpython-313.pyc
+│   └── utils/
+│       ├── file_security.py
+│       └── utils.py
+│
+├── docs/
+│   ├── api.jpg                      ~113 KB  (README screenshot)
+│   ├── webui.jpg                    ~655 KB  (README screenshot)
+│   ├── webui-en.jpg                 ~667 KB  (README screenshot)
+│   ├── voice-list.txt               (reference doc)
+│   ├── MoneyPrinterTurbo.ipynb      (Google Colab notebook)
+│   └── sponsors/                   (sponsor logos for README)
+│       ├── byteplus-logo.svg
+│       ├── ccsub-logo.png           ~342 KB
+│       ├── compshare-logo.png
+│       ├── cubence-logo.png
+│       ├── picwish-logo.svg
+│       ├── picwish.jpg              ~179 KB
+│       ├── picwish.com.jpg          ~148 KB
+│       ├── reccloud-logo.svg
+│       ├── reccloud.cn.jpg          ~294 KB
+│       ├── reccloud.com.jpg         ~256 KB
+│       └── volcengine-logo.svg
+│
+├── resource/
+│   ├── fonts/
+│   │   ├── STHeitiMedium.ttc        53.2 MB  ← largest file in project
+│   │   ├── MicrosoftYaHeiNormal.ttc 18.8 MB
+│   │   ├── MicrosoftYaHeiBold.ttc   16.1 MB
+│   │   ├── BeVietnamPro-Bold.ttf    136 KB
+│   │   ├── BeVietnamPro-Medium.ttf  132 KB
+│   │   ├── Charm-Bold.ttf           132 KB
+│   │   ├── Charm-Regular.ttf        131 KB
+│   │   └── UTM Kabel KT.ttf         35 KB
+│   ├── public/
+│   │   └── index.html               (served as "/" by asgi.py StaticFiles)
+│   └── songs/                       (empty — user BGM files go here at runtime)
+│
+├── test/
+│   ├── __init__.py
+│   ├── README.md
+│   ├── resources/
+│   │   ├── 1.png, 2.png … 9.png    (test images)
+│   │   ├── 1.png.mp4               31 KB
+│   │   ├── 2.png.mp4               68 KB
+│   │   └── 3.png.mp4               72 KB
+│   └── services/
+│       ├── __init__.py
+│       ├── test_cli.py
+│       ├── test_llm.py             ~41 KB
+│       ├── test_material.py
+│       ├── test_schema.py
+│       ├── test_state.py
+│       ├── test_subtitle.py
+│       ├── test_subtitle_background_settings.py
+│       ├── test_task.py
+│       ├── test_twelvelabs.py
+│       ├── test_upload_post.py
+│       ├── test_video.py           ~27 KB
+│       ├── test_voice.py           ~41 KB
+│       └── test_webui_i18n.py
+│
+└── webui/
+    ├── Main.py                      93 KB   (Streamlit UI, the main frontend)
+    ├── .streamlit/
+    │   └── config.toml
+    ├── i18n/
+    │   ├── zh.json, en.json, ru.json, de.json, es.json
+    │   ├── id.json, pt.json, tr.json, vi.json
+    └── __pycache__/                🗑️ PYCACHE
+        └── Main.cpython-313.pyc
+Top-Level Folder Purposes
+Folder	Purpose
+app/	FastAPI backend — config, controllers, models, services, utils
+webui/	Streamlit web frontend (Main.py) with i18n translations
+resource/	Static runtime assets: fonts for video subtitles, BGM songs dir, static HTML
+test/	Unit/integration test suite + test fixture images/videos
+docs/	README images, sponsor logos, Colab notebook, voice reference list
+.github/	CI/CD workflows, issue templates, security policy
+🗑️ Files Safe to Delete
+__pycache__ folders and .pyc files
+All of these are auto-generated build artifacts — safe to delete entirely:
+
+webui/__pycache__/Main.cpython-313.pyc
+app/services/__pycache__/voice.cpython-313.pyc
+app/services/__pycache__/llm.cpython-313.pyc
+app/services/__pycache__/task.cpython-313.pyc
+app/services/__pycache__/d_id.cpython-313.pyc
+app/controllers/v1/__pycache__/talking_photo.cpython-313.pyc
+app/models/__pycache__/schema.cpython-313.pyc
+Note: there are also __pycache__ folder entries under app/models/ and app/services/ — delete the entire __pycache__ directories, not just these four .pyc files.
+
+test.zip — essentially empty
+Contains only a Hello-World-master/README stub with 0 bytes. Looks like a test artifact or leftover from a CI workflow (unzip.yml). Safe to delete unless CI needs it.
+
+⚠️ Partially Orphaned / Worth Reviewing
+File	Status
+ping.py
+Defines a /ping health check route but is never imported in router.py — the endpoint doesn't exist at runtime
+resource/songs/	Empty directory — it's a runtime drop zone for user BGM files; the code references it, so keep the folder
+MoneyPrinterTurbo.ipynb
+Google Colab notebook — not referenced by code, it's purely a user-facing guide
+Config: Example vs Actual
+File	Role
+config.example.toml	Template shipped with the repo (committed, safe to share)
+config.toml	Your actual live config (should be in .gitignore — verify it isn't committed with secrets)
+config.toml
+Streamlit theme/server config
+Large Binary/Media Files
+File	Size	Status
+STHeitiMedium.ttc
+53.2 MB	In use — Chinese subtitle rendering
+MicrosoftYaHeiNormal.ttc
+18.8 MB	In use — same
+MicrosoftYaHeiBold.ttc
+16.1 MB	In use — same
+webui-en.jpg
+667 KB	README image only
+webui.jpg
+655 KB	README image only
+ccsub-logo.png
+342 KB	README sponsor logo
+reccloud.cn.jpg
+294 KB	README sponsor logo
+test/resources/*.png.mp4	31–72 KB each	Test fixtures — needed for tests
+The three CJK font files account for ~88 MB. They're actively used by video.py for subtitle rendering but are very large for a git repo. If you're distributing via Docker, consider fetching them at build time rather than storing them in the repo.
+
+Summary of Recommended Cleanup
+Delete all __pycache__ dirs (7 .pyc files across 4 locations) — pure build noise.
+Delete test.zip — empty stub, no actual content.
+Wire or remove 
+ping.py
+ — the /ping health check is defined but never registered, so it silently doesn't work. Either add from app.controllers import ping + root_api_router.include_router(ping.router) in router.py, or remove the file.
+Verify config.toml is gitignored — it likely contains API keys.
+Consider externalizing the large fonts (88 MB total) from git via Git LFS or a Docker download step.
+Completed import tracing and file size analysis. Now compiling the full project audit report with all findings.
+
+Completed full project audit of talk-ai (MoneyPrinterTurbo). Full analysis delivered above covering: complete annotated file tree with sizes, top-level folder purposes, import tracing for all Python files, identification of pycache artifacts, the orphaned ping controller, the empty test.zip, large font files (88 MB total), config example vs actual, and cleanup recommendations.
+
