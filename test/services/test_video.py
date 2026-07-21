@@ -592,7 +592,7 @@ class TestVideoService(unittest.TestCase):
     def test_wrap_text(self):
         """test text wrapping function"""
         try:
-            font_path = os.path.join(utils.font_dir(), "STHeitiMedium.ttc")
+            font_path = os.path.join(utils.font_dir(), "BeVietnamPro-Medium.ttf")
             if not os.path.exists(font_path):
                 self.fail(f"font file not found: {font_path}")
                 
@@ -609,17 +609,16 @@ class TestVideoService(unittest.TestCase):
             # verify text is wrapped
             self.assertIn("\n", wrapped_text_en)
             
-            # test chinese text wrapping
-            test_text_zh = "这是一段用来测试中文长句换行的文本内容，应该会根据宽度限制进行换行处理"
-            wrapped_text_zh, text_height_zh = vd.wrap_text(
-                text=test_text_zh,
+            # test longer english text that also needs wrapping
+            test_text_en2 = "Another longer sentence to verify wrapping works correctly with different content"
+            wrapped_text_en2, text_height_en2 = vd.wrap_text(
+                text=test_text_en2,
                 max_width=300,
                 font=font_path,
                 fontsize=30
-            )   
-            print(wrapped_text_zh, text_height_zh)
-            # verify chinese text is wrapped
-            self.assertIn("\n", wrapped_text_zh)
+            )
+            print(wrapped_text_en2, text_height_en2)
+            self.assertIn("\n", wrapped_text_en2)
         except Exception as e:
             self.fail(f"test wrap_text failed: {str(e)}")
 

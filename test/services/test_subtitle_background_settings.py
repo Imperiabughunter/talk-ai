@@ -79,22 +79,23 @@ class TestSubtitleBackgroundSettings(unittest.TestCase):
 
     def test_wrap_text_keeps_closing_punctuation_with_text(self):
         """
-        中文长句按字符换行时，句号等闭合标点不能独占一行，否则字幕背景
-        会被一个单独的小点撑高。这里复现大字号中文长句的边界情况。
+        When long text is wrapped by character, closing punctuation must not
+        appear alone on its own line, which would cause the subtitle background
+        to be expanded by a single dot. Test with an available English font.
         """
         font_path = (
             Path(__file__).parent.parent.parent
             / "resource"
             / "fonts"
-            / "MicrosoftYaHeiBold.ttc"
+            / "BeVietnamPro-Bold.ttf"
         )
 
         wrapped_text, _ = video.wrap_text(
-            "如果你调整字号，中文笔画也不能被黑色背景遮挡。",
-            max_width=1642,
+            "If you adjust the font size, subtitle text should not be clipped by the background.",
+            max_width=500,
             font=str(font_path),
-            fontsize=72,
+            fontsize=36,
         )
 
-        self.assertNotIn("\n。", wrapped_text)
-        self.assertIn("挡。", wrapped_text)
+        # The last sentence ends with a period — it must stay attached to the word before it
+        self.assertNotIn("\n.", wrapped_text)

@@ -161,8 +161,6 @@ def save_config():
         _cfg["sadtalker"] = sadtalker
         _cfg["wav2lip"] = wav2lip
         _cfg["liveportrait"] = liveportrait
-        _cfg["video_understanding"] = video_understanding
-        _cfg["yt_dlp"] = yt_dlp
         _cfg["ui"] = ui
         f.write(toml.dumps(_cfg))
 
@@ -182,8 +180,6 @@ bark_tts = _cfg.get("bark_tts", {})
 sadtalker = _cfg.get("sadtalker", {})
 wav2lip = _cfg.get("wav2lip", {})
 liveportrait = _cfg.get("liveportrait", {})
-video_understanding = _cfg.get("video_understanding", {})
-yt_dlp = _cfg.get("yt_dlp", {})
 ui = _cfg.get(
     "ui",
     {
