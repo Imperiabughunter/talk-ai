@@ -155,5 +155,16 @@ def generate_talking_head(
             logger.error(f"{name} failed: {e}")
             continue
 
-    logger.error("All talking head models failed")
+    if not fallbacks:
+        logger.error(
+            "No open-source talking head model is enabled. "
+            "Set enabled = true under [sadtalker], [wav2lip], or [liveportrait] "
+            "in config.toml and download the model weights before using "
+            "the open-source fallback path."
+        )
+    else:
+        logger.error(
+            f"All {len(fallbacks)} configured talking head model(s) failed. "
+            "Check that model weights are downloaded to the configured model_path."
+        )
     return None

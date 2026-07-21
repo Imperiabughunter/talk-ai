@@ -288,8 +288,15 @@ def generate_talking_photo_task(
             sm.state.update_task(task_id, progress=40, status="processing_open_source")
             result = generate_talking_head(image_path, audio_file, video_path)
             if not result or not os.path.exists(video_path):
-                sm.state.update_task(task_id, progress=0, status="error",
-                                     error="Talking head generation failed (both D-ID and open-source)")
+                sm.state.update_task(
+                    task_id, progress=0, status="error",
+                    error=(
+                        "Talking head generation failed. D-ID API key is not configured "
+                        "and no open-source model (SadTalker, Wav2Lip, LivePortrait) is "
+                        "enabled. Set d_id.api_key in config.toml, or enable and download "
+                        "one of the open-source models."
+                    )
+                )
                 return
 
         # ── Step 4: Duration adjustment ───────────────────────────────────
