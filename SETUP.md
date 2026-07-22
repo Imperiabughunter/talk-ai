@@ -6,7 +6,7 @@ This guide covers everything needed to run the project from a clean checkout on 
 
 ## Requirements
 
-- Python 3.11 or 3.12 (Python 3.13 is not supported — `ctranslate2` has no 3.13 wheel)
+- Python 3.11 or 3.12 (Python 3.13 is **not supported** — `ctranslate2`, required by `faster-whisper`, has no Python 3.13 wheel yet)
 - [uv](https://docs.astral.sh/uv/) package manager, or pip as a fallback
 - ffmpeg (auto-downloaded on first run via imageio-ffmpeg; or set `ffmpeg_path` in config.toml)
 
